@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="docs-wrapper plugin-docs plugin-id-architecture docs-version-current docs-doc-page docs-doc-id-life-of-a-command" data-has-hydrated="false">
+<head>
+<meta charset="UTF-8">
+<meta name="generator" content="Docusaurus v3.10.2">
+<title data-rh="true">Life of a command | Camunda Platform</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://camunda.github.io/camunda/pr-preview/pr-2/architecture/life-of-a-command/"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-architecture-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-architecture-current"><meta data-rh="true" property="og:title" content="Life of a command | Camunda Platform"><meta data-rh="true" name="description" content="This page follows one command, &quot;create a process instance&quot; sent to the REST API, from the HTTP"><meta data-rh="true" property="og:description" content="This page follows one command, &quot;create a process instance&quot; sent to the REST API, from the HTTP"><link data-rh="true" rel="icon" href="/camunda/pr-preview/pr-2/img/black-C.png"><link data-rh="true" rel="canonical" href="https://camunda.github.io/camunda/pr-preview/pr-2/architecture/life-of-a-command/"><link data-rh="true" rel="alternate" href="https://camunda.github.io/camunda/pr-preview/pr-2/architecture/life-of-a-command/" hreflang="en"><link data-rh="true" rel="alternate" href="https://camunda.github.io/camunda/pr-preview/pr-2/architecture/life-of-a-command/" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Life of a command","item":"https://camunda.github.io/camunda/pr-preview/pr-2/architecture/life-of-a-command"}]}</script><link rel="stylesheet" href="/camunda/pr-preview/pr-2/assets/css/styles.44533d03.css">
+<script src="/camunda/pr-preview/pr-2/assets/js/runtime~main.e9b9512d.js" defer="defer"></script>
+<script src="/camunda/pr-preview/pr-2/assets/js/main.085c8870.js" defer="defer"></script>
+</head>
+<body>
+<svg style="display: none;"><defs>
+<symbol id="theme-svg-external-link" viewBox="0 0 24 24"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||"light"),document.documentElement.setAttribute("data-theme-choice",t||"light")}(),function(){try{const c=new URLSearchParams(window.location.search).entries();for(var[t,e]of c)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id="__docusaurus"><link rel="preload" as="image" href="/camunda/pr-preview/pr-2/img/black-C.png"><div role="region" aria-label="Skip to main content"><a class="skipToContent_fXgn" href="#__docusaurus_skipToContent_fallback">Skip to main content</a></div><nav aria-label="Main" class="theme-layout-navbar navbar navbar--fixed-top"><div class="navbar__inner"><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded="false" class="navbar__toggle clean-btn" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></button><a class="navbar__brand" href="/camunda/pr-preview/pr-2/"><div class="navbar__logo"><img src="/camunda/pr-preview/pr-2/img/black-C.png" alt="Camunda Logo" class="themedComponent_mlkZ themedComponent--light_NVdE"><img src="/camunda/pr-preview/pr-2/img/black-C.png" alt="Camunda Logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"></div><b class="navbar__title text--truncate">Camunda Platform</b></a></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><a href="https://github.com/camunda/camunda" target="_blank" rel="noopener noreferrer" class="navbar__item navbar__link">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a><div class="toggle_vylO colorModeToggle_DEke"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS" type="button" disabled="" title="system mode" aria-label="Switch between dark and light mode (currently system mode)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill="currentColor" d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"></path></svg></button></div><div class="navbarSearchContainer_Bca1"><div class="navbar__search"><span aria-label="expand searchbar" role="button" class="search-icon" tabindex="0"></span><input id="search_input_react" type="search" placeholder="Loading..." aria-label="Search" class="navbar__search-input search-bar" disabled=""></div></div></div></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div id="__docusaurus_skipToContent_fallback" class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class="docsWrapper_hBAB"><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type="button"></button><div class="docRoot_UBD9"><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class="sidebarViewport_aRkj"><div class="sidebar_njMd"><nav aria-label="Docs sidebar" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class="menu__link" href="/camunda/pr-preview/pr-2/architecture/overview/"><span class="linkLabel_WmDU">Architecture Overview</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class="menu__link menu__link--active" aria-current="page" href="/camunda/pr-preview/pr-2/architecture/life-of-a-command/"><span class="linkLabel_WmDU">Life of a command</span></a></li></ul></nav><button type="button" title="Collapse sidebar" aria-label="Collapse sidebar" class="button button--secondary button--outline collapseSidebarButton_PEFL"><svg width="20" height="20" aria-hidden="true" class="collapseSidebarButtonIcon_kv0_"><g fill="#7a7a7a"><path d="M9.992 10.023c0 .2-.062.399-.172.547l-4.996 7.492a.982.982 0 01-.828.454H1c-.55 0-1-.453-1-1 0-.2.059-.403.168-.551l4.629-6.942L.168 3.078A.939.939 0 010 2.528c0-.548.45-.997 1-.997h2.996c.352 0 .649.18.828.45L9.82 9.472c.11.148.172.347.172.55zm0 0"></path><path d="M19.98 10.023c0 .2-.058.399-.168.547l-4.996 7.492a.987.987 0 01-.828.454h-3c-.547 0-.996-.453-.996-1 0-.2.059-.403.168-.551l4.625-6.942-4.625-6.945a.939.939 0 01-.168-.55 1 1 0 01.996-.997h3c.348 0 .649.18.828.45l4.996 7.492c.11.148.168.347.168.55zm0 0"></path></g></svg></button></div></div></aside><main class="docMainContainer_TBSr"><div class="container padding-top--md padding-bottom--lg"><div class="row"><div class="col docItemCol_VOVn"><div class="docItemContainer_Djhp"><article><nav class="theme-doc-breadcrumbs breadcrumbsContainer_Z_bl" aria-label="Breadcrumbs"><ul class="breadcrumbs"><li class="breadcrumbs__item"><a aria-label="Home page" class="breadcrumbs__link" href="/camunda/pr-preview/pr-2/"><svg viewBox="0 0 24 24" class="breadcrumbHomeIcon_YNFT"><path d="M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z" fill="currentColor"></path></svg></a></li><li class="breadcrumbs__item breadcrumbs__item--active"><span class="breadcrumbs__link">Life of a command</span></li></ul></nav><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type="button" class="clean-btn tocCollapsibleButton_TO0P">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>Life of a command</h1></header>
+<p>This page follows one command, &quot;create a process instance&quot; sent to the REST API, from the HTTP
+request to the moment the new instance shows up in a search result. It names the class that does
+the work at each hop, so you can set a breakpoint, find the right test, or see which layer a change
+belongs in.</p>
+<p>It complements <a class="" href="/camunda/pr-preview/pr-2/architecture/overview/">the architecture overview</a>, which describes the modules and the
+CQRS split between the write and the read path. For how-to guides on adding records, processors
+or REST endpoints, see <code>docs/zeebe/developer_handbook.md</code>.</p>
+<p>Other commands (complete a job, publish a message, cancel an instance) take the same route; only
+the controller method, the service method, the broker request and the engine processor differ.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="overview">Overview<a href="#overview" class="hash-link" aria-label="Direct link to Overview" title="Direct link to Overview" translate="no">​</a></h2>
+<!-- -->
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="step-by-step">Step by step<a href="#step-by-step" class="hash-link" aria-label="Direct link to Step by step" title="Direct link to Step by step" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="1-rest-gateway">1. REST gateway<a href="#1-rest-gateway" class="hash-link" aria-label="Direct link to 1. REST gateway" title="Direct link to 1. REST gateway" translate="no">​</a></h3>
+<p><code>ProcessInstanceController#createProcessInstance</code> in <code>zeebe/gateway-rest</code> handles
+<code>POST /v2/process-instances</code>. It:</p>
+<ul>
+<li class="">maps the generated request type to a <code>ProcessInstanceCreateRequest</code> with
+<code>ProcessInstanceMapper</code> (<code>gateways/gateway-mapping-http</code>). Validation problems are returned as
+an RFC 9457 problem response without reaching the service layer;</li>
+<li class="">picks the <code>ProcessInstanceServices</code> for the physical tenant from the <code>ServiceRegistry</code>;</li>
+<li class="">calls the service through <code>RequestExecutor</code>, which turns the returned <code>CompletableFuture</code> into a
+Spring <code>DeferredResult</code>, so no request thread waits for the engine.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="2-service-layer">2. Service layer<a href="#2-service-layer" class="hash-link" aria-label="Direct link to 2. Service layer" title="Direct link to 2. Service layer" translate="no">​</a></h3>
+<p><code>ProcessInstanceServices#createProcessInstance</code> in <code>service/</code> builds a
+<code>BrokerCreateProcessInstanceRequest</code> (<code>zeebe/gateway</code>) and chooses a partition strategy:</p>
+<ul>
+<li class="">by default, <code>sendWithPerProcessRoundRobin</code> spreads new instances of a process across partitions
+through a <code>RequestRetryHandler</code> kept per process definition;</li>
+<li class="">when a business ID is set, the request goes through <code>sendRequestWithRetryPartitions</code>.</li>
+</ul>
+<p><code>RequestRetryHandler</code> retries on another partition only for errors such as connection failures or
+resource exhaustion, never on timeouts. Before sending, <code>ApiServices</code> applies the caller&#x27;s
+authentication to the broker request, so the engine can check authorizations.</p>
+<p>With <code>awaitCompletion</code>, the service sends a <code>BrokerCreateProcessInstanceWithResultRequest</code>
+instead and the response arrives only when the instance completes.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="3-broker-client">3. Broker client<a href="#3-broker-client" class="hash-link" aria-label="Direct link to 3. Broker client" title="Direct link to 3. Broker client" translate="no">​</a></h3>
+<p><code>BrokerClientImpl#sendRequest</code> (<code>zeebe/broker-client</code>) hands the request to
+<code>BrokerRequestManager</code>, which resolves the partition leader from the cluster topology and sends
+the command over the Atomix messaging transport. A <code>PARTITION_LEADER_MISMATCH</code> error, for example
+during a leader change, is retried.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="4-broker-command-api">4. Broker command API<a href="#4-broker-command-api" class="hash-link" aria-label="Direct link to 4. Broker command API" title="Direct link to 4. Broker command API" translate="no">​</a></h3>
+<p>On the leader, <code>CommandApiRequestHandler</code> (<code>zeebe/broker/.../transport/commandapi</code>) decodes the
+command and appends it to the partition&#x27;s log with <code>LogStreamWriter#tryWrite</code>. If the write is
+refused, for example because the request limit (backpressure) is exhausted, the client gets an
+error response right away. Otherwise
+the handler sends nothing yet: the response comes from the engine later (step 6).</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="5-stream-processing">5. Stream processing<a href="#5-stream-processing" class="hash-link" aria-label="Direct link to 5. Stream processing" title="Direct link to 5. Stream processing" translate="no">​</a></h3>
+<p>Each partition runs one <code>StreamProcessor</code> (<code>zeebe/stream-platform</code>). Its
+<code>ProcessingStateMachine</code> loops through <code>tryToReadNextRecord</code>, <code>processCommand</code>, <code>writeRecords</code>,
+<code>updateState</code> and <code>executeSideEffects</code> (see the diagram in the class&#x27;s Javadoc).</p>
+<p>The processing reader is created with <code>LogStream#newUncommittedLogStreamReader</code>, so the engine
+can process a command before Raft has committed it. That is safe because nothing leaves the
+partition until the records are committed (step 6).</p>
+<p><code>Engine#process</code> (<code>zeebe/engine</code>) looks up the processor for the record&#x27;s value type and intent
+in a <code>RecordProcessorMap</code>. For <code>PROCESS_INSTANCE_CREATION</code> with intent <code>CREATE</code>,
+<code>BpmnProcessors</code> registers <code>ProcessInstanceCreationCreateProcessor</code>, which:</p>
+<ol>
+<li class="">finds the deployed process, checks the caller&#x27;s authorization, and validates the command;
+on failure it appends a rejection and writes a rejected response;</li>
+<li class="">generates the process instance key and stores the variables;</li>
+<li class="">appends an <code>ACTIVATE_ELEMENT</code> command for the process (or activates the start instructions);</li>
+<li class="">appends a <code>CREATED</code> event with <code>stateWriter.appendFollowUpEvent</code>, which also applies the event
+to the RocksDB state through the <code>EventApplier</code>;</li>
+<li class="">writes the accepted response with <code>responseWriter.writeAcceptedResponseOnCommand</code>.</li>
+</ol>
+<p>The <code>ACTIVATE_ELEMENT</code> command is handled by <code>BpmnStreamProcessor</code>, which walks the BPMN model:
+<code>ELEMENT_ACTIVATING</code>, <code>ELEMENT_ACTIVATED</code>, then the start event, and so on. Follow-up commands
+like this one are usually processed in the same batch as the original command
+(<code>ProcessingStateMachine#batchProcessing</code>, bounded by <code>maxCommandsInBatch</code>); whatever does not fit
+is written to the log and processed in a later iteration.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="6-commit-and-response">6. Commit and response<a href="#6-commit-and-response" class="hash-link" aria-label="Direct link to 6. Commit and response" title="Direct link to 6. Commit and response" translate="no">​</a></h3>
+<p><code>writeRecords</code> appends all follow-up records of the processed batch to the log, and
+<code>updateState</code> commits the RocksDB transaction. The response and any post-commit tasks are handed
+to <code>SideEffectRunner</code>, which runs them only once the log position of the written records is
+committed by Raft. A client therefore never sees a key for a record that could still be lost in
+a failover.</p>
+<p>The response travels back through the broker client to the service, the <code>CompletableFuture</code>
+completes, and <code>ResponseMapper#toCreateProcessInstanceResponse</code> builds the HTTP body.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="7-export">7. Export<a href="#7-export" class="hash-link" aria-label="Direct link to 7. Export" title="Direct link to 7. Export" translate="no">​</a></h3>
+<p><code>ExporterDirector</code> (<code>zeebe/broker/.../exporter/stream</code>) reads the log with
+<code>LogStream#newLogStreamReader</code>, which only returns committed records, and passes each one to every
+configured exporter. For the Camunda Exporter (<code>zeebe/exporters/camunda-exporter</code>):</p>
+<ul>
+<li class=""><code>CamundaExporter#export</code> adds the record to an <code>ExporterBatchWriter</code>;</li>
+<li class="">the batch writer asks every registered <code>ExportHandler</code> whether it handles the record. For the
+process instance itself, <code>ListViewProcessInstanceFromProcessInstanceHandler</code> reacts to
+<code>PROCESS_INSTANCE</code> records of the process element and updates the list-view entity
+(<code>ListViewTemplate</code> in <code>webapps-schema</code>). Other handlers build flow node instances,
+variables, and so on;</li>
+<li class="">the batch is flushed when it reaches the configured bulk size or memory limit, or when the
+bulk delay has passed. After a successful flush the exporter acknowledges its position with
+<code>updateLastExportedRecordPosition</code>, which lets the broker compact the log.</li>
+</ul>
+<p>The RDBMS exporter (<code>zeebe/exporters/rdbms-exporter</code>) follows the same pattern and writes
+through <code>db/rdbms</code>.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="8-read">8. Read<a href="#8-read" class="hash-link" aria-label="Direct link to 8. Read" title="Direct link to 8. Read" translate="no">​</a></h3>
+<p><code>POST /v2/process-instances/search</code> calls <code>ProcessInstanceServices#search</code>, which applies the
+caller&#x27;s security context and queries <code>ProcessInstanceSearchClient</code> (<code>search/</code>). Depending on
+the configured secondary storage, the query is answered by a document-based reader for
+Elasticsearch or OpenSearch (<code>ProcessInstanceDocumentReader</code>) or by <code>ProcessInstanceDbReader</code> for
+RDBMS. The broker is not involved.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="consequences-worth-knowing">Consequences worth knowing<a href="#consequences-worth-knowing" class="hash-link" aria-label="Direct link to Consequences worth knowing" title="Direct link to Consequences worth knowing" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Reads are eventually consistent.</strong> A <code>200 OK</code> from step 6 means the instance exists in the
+engine, not that it is searchable. It becomes visible after the export flush in step 7. Tests
+and clients that create and then search must wait for the data, not assume it is there.</li>
+<li class=""><strong>Rejections are records too.</strong> A rejected command is written to the log and exported like any
+other record; the client gets the rejection type and reason as an error response.</li>
+<li class=""><strong>The engine is single-threaded per partition.</strong> All commands of a partition are processed in
+log order by one <code>ProcessingStateMachine</code>. Keep processors fast and free of blocking I/O;
+anything external runs as a post-commit task or through exporters.</li>
+<li class=""><strong>Replay rebuilds state from events.</strong> After a restart, the engine replays events and applies
+them with the <code>EventApplier</code>s; processors are not run again. Changing how an event is applied
+therefore changes how existing logs replay (see <code>docs/zeebe/event-applier-golden-files.md</code>).</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-to-change-what">Where to change what<a href="#where-to-change-what" class="hash-link" aria-label="Direct link to Where to change what" title="Direct link to Where to change what" translate="no">​</a></h2>
+<table><thead><tr><th>You want to…</th><th>Start here</th></tr></thead><tbody><tr><td>Change the REST request or response shape</td><td><code>zeebe/gateway-rest</code> controller, <code>gateways/gateway-mapping-http</code></td></tr><tr><td>Change validation before the engine</td><td><code>ProcessInstanceMapper</code> and the request validators it uses</td></tr><tr><td>Change how requests are routed to partitions</td><td><code>ProcessInstanceServices</code>, <code>RequestRetryHandler</code></td></tr><tr><td>Change what the engine does with a command</td><td>the processor registered in <code>BpmnProcessors</code> (or its owner)</td></tr><tr><td>Change how state is updated from an event</td><td>the matching <code>EventApplier</code> in <code>zeebe/engine/.../state/appliers</code></td></tr><tr><td>Change what Operate or the search API shows</td><td>the Camunda Exporter handler and <code>webapps-schema</code> template</td></tr><tr><td>Change how a search query is executed</td><td><code>search/</code> (ES/OS) or <code>db/rdbms</code> (RDBMS)</td></tr></tbody></table>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="tests-for-each-hop">Tests for each hop<a href="#tests-for-each-hop" class="hash-link" aria-label="Direct link to Tests for each hop" title="Direct link to Tests for each hop" translate="no">​</a></h2>
+<table><thead><tr><th>Hop</th><th>Test</th></tr></thead><tbody><tr><td>REST mapping</td><td><code>zeebe/gateway-rest/src/test/.../controller/ProcessInstanceControllerTest.java</code></td></tr><tr><td>Service</td><td><code>service/src/test/java/io/camunda/service/ProcessInstanceServiceTest.java</code></td></tr><tr><td>Engine</td><td><code>zeebe/engine/src/test/.../processing/processinstance/CreateProcessInstanceTest.java</code> (uses <code>EngineRule</code>)</td></tr><tr><td>Export handler</td><td><code>zeebe/exporters/camunda-exporter/src/test/.../handlers/ListViewProcessInstanceFromProcessInstanceHandlerTest.java</code></td></tr><tr><td>End to end</td><td><code>qa/acceptance-tests/src/test/java/io/camunda/it/client/ProcessInstanceCreateIT.java</code> (<code>@MultiDbTest</code>, can run against each supported secondary storage)</td></tr></tbody></table>
+<p>To run one of them, use the commands from the <code>maven-run-build</code> skill
+(<code>.agents/skills/maven-run-build/SKILL.md</code>), for example:</p>
+<div class="language-shell codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-shell codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">./mvnw verify -pl zeebe/engine -Dtest=CreateProcessInstanceTest -DskipTests=false -DskipITs -Dquickly</span><br></div></code></pre></div></div>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="glossary">Glossary<a href="#glossary" class="hash-link" aria-label="Direct link to Glossary" title="Direct link to Glossary" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Command</strong>: a request to change state (intent such as <code>CREATE</code>). Written by a client or by the
+engine itself.</li>
+<li class=""><strong>Event</strong>: a fact that state changed (intent such as <code>CREATED</code>). Applied to state by an
+<code>EventApplier</code>, both during processing and during replay.</li>
+<li class=""><strong>Rejection</strong>: the record written when a command cannot be applied.</li>
+<li class=""><strong>Follow-up record</strong>: a command or event that a processor appends while handling a command.</li>
+<li class=""><strong>Partition</strong>: one Raft-replicated log with its own state and stream processor.</li>
+<li class=""><strong>Position</strong>: a record&#x27;s offset in a partition&#x27;s log. Commit, export and compaction are tracked
+by position.</li>
+<li class=""><strong>Side effect</strong>: work that must only happen after commit, such as sending a response.</li>
+<li class=""><strong>Secondary storage</strong>: Elasticsearch, OpenSearch or a relational database that serves the read
+path.</li>
+</ul></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href="https://github.com/camunda/camunda/edit/main/docs/architecture/life-of-a-command.md" target="_blank" rel="noopener noreferrer" class="theme-edit-this-page"><svg fill="currentColor" height="20" width="20" viewBox="0 0 40 40" class="iconEdit_Z9Sw" aria-hidden="true"><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"></path></g></svg>Edit this page</a></div><div class="col lastUpdated_JAkA"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="/camunda/pr-preview/pr-2/architecture/overview/"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">Architecture Overview</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#overview" class="table-of-contents__link toc-highlight">Overview</a></li><li><a href="#step-by-step" class="table-of-contents__link toc-highlight">Step by step</a><ul><li><a href="#1-rest-gateway" class="table-of-contents__link toc-highlight">1. REST gateway</a></li><li><a href="#2-service-layer" class="table-of-contents__link toc-highlight">2. Service layer</a></li><li><a href="#3-broker-client" class="table-of-contents__link toc-highlight">3. Broker client</a></li><li><a href="#4-broker-command-api" class="table-of-contents__link toc-highlight">4. Broker command API</a></li><li><a href="#5-stream-processing" class="table-of-contents__link toc-highlight">5. Stream processing</a></li><li><a href="#6-commit-and-response" class="table-of-contents__link toc-highlight">6. Commit and response</a></li><li><a href="#7-export" class="table-of-contents__link toc-highlight">7. Export</a></li><li><a href="#8-read" class="table-of-contents__link toc-highlight">8. Read</a></li></ul></li><li><a href="#consequences-worth-knowing" class="table-of-contents__link toc-highlight">Consequences worth knowing</a></li><li><a href="#where-to-change-what" class="table-of-contents__link toc-highlight">Where to change what</a></li><li><a href="#tests-for-each-hop" class="table-of-contents__link toc-highlight">Tests for each hop</a></li><li><a href="#glossary" class="table-of-contents__link toc-highlight">Glossary</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Camunda.</div></div></div></footer></div>
+</body>
+</html>
