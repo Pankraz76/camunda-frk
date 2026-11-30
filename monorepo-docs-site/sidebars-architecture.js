@@ -4,6 +4,7 @@
 const sidebars = {
   architectureSidebar: [
     'overview',
+    'life-of-a-command',
   ],
 };
 
