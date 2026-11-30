@@ -217,3 +217,4 @@ To run one of them, use the commands from the `maven-run-build` skill
 - **Side effect**: work that must only happen after commit, such as sending a response.
 - **Secondary storage**: Elasticsearch, OpenSearch or a relational database that serves the read
   path.
+
